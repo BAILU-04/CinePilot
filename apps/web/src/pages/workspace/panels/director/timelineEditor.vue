@@ -9,7 +9,7 @@
       <div class="musicTrack"><button type="button" :class="{ emptyMusic: !project.music }" @click="emit('music')"><icon-music :size="12" />{{ project.music ? '背景音乐' : '添加背景音乐' }}<span v-if="project.music">{{ Math.round(project.music.volume * 100) }}%</span></button></div>
       <div class="playhead" :style="{ left: `${Math.min(playhead, total) / timeScale * 100}%` }"><i /></div>
     </div></div></div>
-    <footer><span>{{ selectedEntry ? `镜头 ${selectedEntry.shot.order} · 入点 ${(selectedEntry.version.trimStart || 0).toFixed(1)}s` : '选择片段 · 拖动边缘裁剪 · 拖动片段排序' }}</span><form v-if="subtitleEditing && selectedEntry" @submit.prevent="saveSubtitle"><input v-model="subtitleDraft" aria-label="编辑选中镜头字幕" maxlength="300" :disabled="busy || selectedEntry.shot.locked" /><button type="submit" :disabled="busy || selectedEntry.shot.locked">保存字幕</button><button type="button" aria-label="关闭字幕编辑" @click="subtitleEditing = false">×</button></form><button v-else class="exportSubtitles" type="button" title="按当前镜头顺序导出已保存的 WebVTT 字幕" :disabled="busy || !!trim || !savedSubtitles" @click="downloadSubtitles(savedSubtitles, 'CinePilot')">导出字幕 .vtt</button><label>缩放<input v-model.number="zoom" type="range" min="20" max="80" aria-label="时间轴缩放" /></label></footer>
+    <footer><span>{{ selectedEntry ? `镜头 ${selectedEntry.shot.order} · 入点 ${(selectedEntry.version.trimStart || 0).toFixed(1)}s` : '选择片段 · 拖动边缘裁剪 · 拖动片段排序' }}</span><form v-if="subtitleEditing && selectedEntry" @submit.prevent="saveSubtitle"><input v-model="subtitleDraft" @input="rememberSubtitle" aria-label="编辑选中镜头字幕" maxlength="300" :disabled="busy || selectedEntry.shot.locked" /><button type="submit" :disabled="staleSubtitle || entryBusy(selectedEntry)" :title="staleSubtitle ? '请先复制草稿，关闭后重新打开当前版本' : '保存本镜字幕'">{{ staleSubtitle ? "版本已更新，请先复制" : "保存字幕" }}</button><button type="button" aria-label="关闭字幕编辑" @click="discardSubtitle">×</button></form><button v-else class="exportSubtitles" type="button" title="按当前镜头顺序导出已保存的 WebVTT 字幕" :disabled="busy || !!trim || !savedSubtitles" @click="downloadSubtitles(savedSubtitles, 'CinePilot')">导出字幕 .vtt</button><label>缩放<input v-model.number="zoom" type="range" min="20" max="80" aria-label="时间轴缩放" /></label></footer>
   </section>
 </template>
 
@@ -30,6 +30,9 @@ const draggedId = ref("");
 const subtitleEditing = ref(false);
 const subtitleDraft = ref("");
 const subtitleBaseVersion = ref("");
+// Drafts never enter exports or another project's timeline.
+const draftByShot = new Map<string, { version: string; text: string }>();
+const editingShot = ref("");
 const sourceDuration = ref(0);
 const trim = ref<{ shotId: string; side: "left" | "right"; startX: number; baseDuration: number; baseTrim: number; duration: number; trimStart: number; version: ShotVersion }>();
 const entries = computed(() => { let start = 0; return props.project.shots.map(shot => { const version = shot.versions.find(version => version.id === shot.currentVersionId)!; const entry = { shot, version, start }; start += version.duration; return entry; }); });
@@ -39,6 +42,7 @@ const timeScale = computed(() => Math.max(1, total.value));
 const width = computed(() => Math.max(740, total.value * zoom.value));
 const ticks = computed(() => Array.from({ length: Math.floor(total.value / 5) + 1 }, (_, index) => index * 5));
 const selectedEntry = computed(() => entries.value.find(entry => entry.shot.id === props.selectedId));
+const staleSubtitle = computed(() => subtitleEditing.value && (editingShot.value !== selectedEntry.value?.shot.id || subtitleBaseVersion.value !== selectedEntry.value?.version.id));
 const audioRows = computed(() => (props.project.audioTracks || []).map(track => { const entry = track.shotId ? entries.value.find(entry => entry.shot.id === track.shotId) : undefined; const start = (entry?.start || 0) + track.start; return { track, start, duration: Math.max(0, Math.min(track.duration, total.value - start, entry ? entry.version.duration - track.start : Infinity)) }; }).filter(row => row.duration > 0));
 const canSplit = computed(() => { const entry = selectedEntry.value; return !!entry && !entryBusy(entry) && props.project.shots.length < 24 && props.playhead - entry.start >= 1 && entry.start + entry.version.duration - props.playhead >= 1; });
 function entryBusy(entry: TimelineEntry) { return props.busy || entry.shot.locked || props.project.tasks.some(task => task.shotId === entry.shot.id && task.versionId === entry.version.id && ["queued", "running"].includes(task.status)); }
@@ -55,8 +59,32 @@ function selectEntry(entry: TimelineEntry) { emit("select", entry.shot.id); emit
 function seekAt(event: PointerEvent) { const rect = trackRoot.value!.getBoundingClientRect(); emit("seek", Math.max(0, Math.min(total.value, (event.clientX - rect.left) / rect.width * total.value))); }
 function dropAt(id: string) { if (!draggedId.value || draggedId.value === id || props.busy || entries.value.some(entry => [id, draggedId.value].includes(entry.shot.id) && entryBusy(entry))) return; const ids = entries.value.map(entry => entry.shot.id); const index = ids.indexOf(draggedId.value); ids.splice(index, 1); ids.splice(ids.indexOf(id), 0, draggedId.value); draggedId.value = ""; emit("reorder", ids); }
 function splitSelected() { if (canSplit.value && selectedEntry.value) emit("split", { shotId: selectedEntry.value.shot.id, offset: Number((props.playhead - selectedEntry.value.start).toFixed(2)) }); }
-function editSubtitle(entry: TimelineEntry) { selectEntry(entry); subtitleDraft.value = entry.version.subtitle; subtitleBaseVersion.value = entry.version.id; subtitleEditing.value = true; }
-function saveSubtitle() { const entry = selectedEntry.value; if (!entry || entryBusy(entry)) return; if (subtitleDraft.value !== entry.version.subtitle) emit("patch", { shotId: entry.shot.id, baseVersionId: subtitleBaseVersion.value, patch: { subtitle: subtitleDraft.value } }); else subtitleEditing.value = false; }
+function editSubtitle(entry: TimelineEntry) {
+  selectEntry(entry);
+  const pending = draftByShot.get(entry.shot.id);
+  editingShot.value = entry.shot.id;
+  subtitleBaseVersion.value = pending?.version ?? entry.version.id;
+  subtitleDraft.value = pending?.text ?? entry.version.subtitle;
+  subtitleEditing.value = true;
+}
+function rememberSubtitle(event: Event) {
+  const entry = selectedEntry.value;
+  if (!entry || editingShot.value !== entry.shot.id) return;
+  const text = (event.target as HTMLInputElement).value;
+  if (text === entry.version.subtitle) draftByShot.delete(entry.shot.id);
+  else draftByShot.set(entry.shot.id, { version: subtitleBaseVersion.value, text });
+}
+function discardSubtitle() {
+  draftByShot.delete(editingShot.value);
+  subtitleEditing.value = false;
+  editingShot.value = "";
+}
+function saveSubtitle() {
+  const entry = selectedEntry.value;
+  if (!entry || staleSubtitle.value || entryBusy(entry)) return;
+  if (subtitleDraft.value === entry.version.subtitle) return discardSubtitle();
+  emit("patch", { shotId: entry.shot.id, baseVersionId: subtitleBaseVersion.value, patch: { subtitle: subtitleDraft.value } });
+}
 function startTrim(event: PointerEvent, entry: TimelineEntry, side: "left" | "right") { if (entryBusy(entry)) return; emit("select", entry.shot.id); trim.value = { shotId: entry.shot.id, side, startX: event.clientX, baseDuration: entry.version.duration, baseTrim: entry.version.trimStart || 0, duration: entry.version.duration, trimStart: entry.version.trimStart || 0, version: entry.version }; window.addEventListener("pointermove", moveTrim); window.addEventListener("pointerup", finishTrim, { once: true }); }
 function changeTrim(delta: number) {
   const current = trim.value;
@@ -76,8 +104,24 @@ function finishTrim() {
   emit("patch", { shotId: current.shotId, baseVersionId: current.version.id, patch: { duration: current.duration, trimStart: current.trimStart, subtitleStart, subtitleEnd } });
 }
 function trimKeydown(event: KeyboardEvent, entry: TimelineEntry, side: "left" | "right") { if (!["ArrowLeft", "ArrowRight"].includes(event.key) || entryBusy(entry)) return; event.preventDefault(); trim.value = { shotId: entry.shot.id, side, startX: 0, baseDuration: entry.version.duration, baseTrim: entry.version.trimStart || 0, duration: entry.version.duration, trimStart: entry.version.trimStart || 0, version: entry.version }; changeTrim(event.key === "ArrowLeft" ? -.1 : .1); finishTrim(); }
-watch(() => selectedEntry.value?.shot.id, () => { if (subtitleEditing.value && subtitleBaseVersion.value !== selectedEntry.value?.version.id) subtitleEditing.value = false; if (!subtitleEditing.value) subtitleDraft.value = selectedEntry.value?.version.subtitle || ""; });
-watch(() => selectedEntry.value?.version.id, () => { if (subtitleEditing.value && selectedEntry.value?.version.subtitle === subtitleDraft.value) subtitleEditing.value = false; });
+watch(() => [props.directory, props.project.id] as const, ([directory, id], previous) => {
+  if (previous && previous[0] === directory && previous[1] === id) return;
+  draftByShot.clear();
+  discardSubtitle();
+  subtitleDraft.value = "";
+});
+watch(() => selectedEntry.value?.shot.id, (id) => {
+  if (id !== editingShot.value) subtitleEditing.value = false;
+});
+watch(entries, (current) => {
+  for (const [id, pending] of draftByShot) {
+    const entry = current.find(item => item.shot.id === id);
+    if (!entry || pending.text === entry.version.subtitle) {
+      draftByShot.delete(id);
+      if (id === editingShot.value) discardSubtitle();
+    }
+  }
+});
 watch(() => [props.directory, selectedEntry.value?.version.clip?.path] as const, ([directory, path], _old, cleanup) => {
   sourceDuration.value = 0;
   if (!path) return;
