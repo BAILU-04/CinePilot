@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220" viewBox="0 0 420 220" role="img" aria-labelledby="title">
+  <title id="title">字幕时间轴</title>
+  <g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <rect x="1" y="1" width="418" height="218" rx="13" fill="#f0faf6" stroke="#bedaCE"/>
+    <text x="20" y="32" font-size="17" fill="#113d31" font-weight="680" text-anchor="start" letter-spacing="0">《午后的窗边》</text>
+    <text x="395" y="32" font-size="14" fill="#3a6a59" font-weight="500" text-anchor="end" letter-spacing="0">单镜导出</text>
+    <text x="28" y="68" font-size="13" fill="#3a6a59" font-weight="500" text-anchor="middle" letter-spacing="0">0s</text>
+    <path d="M28 75v116" stroke="#bedaCE" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="101" y="68" font-size="13" fill="#3a6a59" font-weight="500" text-anchor="middle" letter-spacing="0">1s</text>
+    <path d="M101 75v116" stroke="#bedaCE" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="174" y="68" font-size="13" fill="#3a6a59" font-weight="500" text-anchor="middle" letter-spacing="0">2s</text>
+    <path d="M174 75v116" stroke="#bedaCE" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="247" y="68" font-size="13" fill="#3a6a59" font-weight="500" text-anchor="middle" letter-spacing="0">3s</text>
+    <path d="M247 75v116" stroke="#bedaCE" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="320" y="68" font-size="13" fill="#3a6a59" font-weight="500" text-anchor="middle" letter-spacing="0">4s</text>
+    <path d="M320 75v116" stroke="#bedaCE" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="393" y="68" font-size="13" fill="#3a6a59" font-weight="500" text-anchor="middle" letter-spacing="0">5s</text>
+    <path d="M393 75v116" stroke="#bedaCE" fill="none" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="28" y="83" width="365" height="47" rx="7" fill="#075b43" stroke="none"/>
+    <text x="210" y="113" font-size="16" fill="white" font-weight="630" text-anchor="middle" letter-spacing="0">原画面完整保留   ·   5 秒</text>
+    <rect x="64.5" y="141" width="255.5" height="46" rx="7" fill="#c8eddf" stroke="none"/>
+    <text x="192" y="170" font-size="16" fill="#075b43" font-weight="640" text-anchor="middle" letter-spacing="0">字幕    0.5 – 4.0 s</text>
+    <path d="M72 150v27M312 150v27" stroke="#087254" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

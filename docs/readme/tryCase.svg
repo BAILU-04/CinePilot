@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="40" viewBox="0 0 134 40" role="img" aria-labelledby="title">
+  <title id="title">试改一句字幕</title>
+  <g font-family="system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <rect x="0.5" y="0.5" width="133" height="39" rx="9" fill="#075b43" stroke="#075b43"/>
+    <g transform="translate(13 11) scale(0.75)"><path d="M7 4.5 19 12 7 19.5Z" stroke="#ffffff" fill="#ffffff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" /></g>
+    <text x="38" y="25" font-size="14" fill="#ffffff" font-weight="630" text-anchor="start" letter-spacing="0">试改一句字幕</text>
+  </g>
+</svg>
