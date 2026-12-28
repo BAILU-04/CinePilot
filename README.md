@@ -13,7 +13,7 @@
 
 ## 只改字幕，能保留定稿画面吗？
 
-<a href="https://bailu-04.github.io/#case-cinepilot"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/73940691b158fc00f038c68c26d7ba2793f04388/assets/demos/cinepilot.gif" alt="交互演示《海岸列车》。改第一镜的字幕，再连播四镜核对画面。"></a>
+<a href="https://bailu-04.github.io/#case-cinepilot"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/7bd3be6be1cdc8a5382a46e6f3f190a724fa9f3b/assets/demos/cinepilot.gif" alt="交互演示《海岸列车》。改第一镜的字幕，再连播四镜、导出字幕。"></a>
 
 <sub><strong>柴佳丽</strong>　/　AI 产品经理</sub>
 
@@ -22,6 +22,8 @@
 **为什么先做局部改稿**　我负责首版规划、改稿规则和交付验收。一个镜头出错就可能耽误交片。我把单镜试做和局部修改排在多人协作之前，让编导只重做受影响的部分。
 
 **样片实测**　5 秒样片《午后的窗边》沿用原视频改字幕，<strong>没有新增图片或视频生成任务</strong>。导出的 1080p MP4 通过全片解码和播放检查。
+
+**字幕交付**　在时间轴保存修改后，可单独导出 WebVTT 字幕。每句沿用当前镜头顺序与裁剪后的时段，空字幕会跳过。
 
 **[打开《海岸列车》交互演示 →](https://bailu-04.github.io/#case-cinepilot)**
 
