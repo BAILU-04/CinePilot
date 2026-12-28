@@ -1,43 +1,102 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>FinPilot AI · 金融营销 AIGC 内容创作工作台</title>
-    <meta
-      name="description"
-      content="柴佳丽的金融营销创作工作台案例。选择文案、保留画面主体并局部改稿，比较版本，完成人工复核与素材导出。"
-    />
-    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="studio.css" />
-    <script defer src="studio.js"></script>
-  </head>
-  <body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d100f">
+  <meta name="description" content="CinePilot 是面向漫剧与短片的 AI 视频工作台。查看创作首页、节点画布和剪辑时间轴的实机画面，了解如何在本地运行。">
+  <title>CinePilot · 漫剧与短片创作工作台 | 柴佳丽</title>
+  <style>
+    :root{color-scheme:dark;--green:#8ae4ab;--line:#303632;--muted:#aab4b0}
+    *{box-sizing:border-box}
+    body{margin:0;background:#0d100f;color:#f3f6f5;font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    a{color:inherit;text-decoration:none}a:hover{color:var(--green)}
+    :focus-visible{outline:2px solid var(--green);outline-offset:5px}
+    .wrap{width:min(1440px,91%);margin:auto}
+    header,footer,.brand,.actions,.switcher,figcaption{display:flex;align-items:center}
+    header,footer,figcaption{justify-content:space-between;gap:14px}
+    header{height:82px;border-bottom:1px solid var(--line);font-size:14px}
+    .brand{gap:10px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+    .brand svg{width:30px;color:var(--green)}
+    main{display:grid;grid-template-columns:minmax(274px, .75fr) minmax(0,1.8fr);align-items:center;gap:5%;padding:clamp(46px,6vw,106px) 0}
+    .kicker,figcaption,footer{color:var(--muted);font-size:13px}
+    .kicker{color:var(--green);font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.16em;margin:0}
+    h1{font-size:clamp(54px,5.7vw,90px);letter-spacing:-.06em;margin:12px 0 4px;line-height:1.1}
+    h2{font-size:clamp(21px,1.7vw,29px);font-weight:550;line-height:1.5;margin:0 0 24px}
+    .intro{color:#c5cdca;max-width:26em;margin:0}
+    .actions{gap:22px;margin:32px 0 16px;font-size:15px;flex-wrap:wrap}
+    .primary{padding:11px 20px;border-radius:9px;background:var(--green);color:#102416;font-weight:600}
+    .primary:hover{background:#acfac5;color:#102416}
+    small{display:block;color:var(--muted);font-size:13px}
+    figure{margin:0;min-width:0}
+    .switcher{gap:20px;margin-bottom:16px;flex-wrap:wrap;align-items:baseline}
+    button{cursor:pointer;text-align:left;border:none;border-bottom:2px solid transparent;background:none;padding:6px 0;font:inherit;font-size:14px;color:var(--muted)}
+    button[aria-pressed=true],button:hover{color:var(--green);border-color:currentColor}
+    .still{display:block;border-radius:12px;overflow:hidden;border:1px solid #39423f;box-shadow:0 18px 55px #0005;background:#17181b;cursor:zoom-in}
+    img{width:100%;height:auto;display:block}
+    figcaption{margin-top:14px;align-items:baseline}
+    figcaption a{flex-shrink:0;color:var(--green)}
+    footer{padding:22px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+    @media(max-width:900px){
+      .wrap{width:min(92%,700px)}header{height:68px}
+      main{grid-template-columns:1fr;gap:30px;padding:36px 0}
+      h2{margin:8px 0 12px}.intro{max-width:none}.actions{margin:20px 0 12px}
+    }
+    @media(max-width:480px){
+      .wrap{width:89%}.brand{font-size:18px}.brand svg{width:25px}
+      header,.intro,.actions{font-size:14px}.switcher{gap:16px;margin-bottom:12px}
+      figcaption{flex-wrap:wrap;gap:6px}.still{border-radius:7px}footer{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
     <header>
-      <div class="brand"><img src="assets/mark.svg" alt="" />FinPilot <b>AI</b></div>
-      <div class="project">
-        <span>创作项目</span><span class="slash">/</span><strong id="projectName"></strong
-        ><span class="tag">演示</span>
-      </div>
-      <div class="actions">
-        <span id="saveStatus" role="status"></span><button id="history"></button
-        ><button id="export" class="solid"></button
-        ><img class="avatar" src="assets/bailu.png" width="34" height="34" alt="柴佳丽" />
-      </div>
+      <a class="brand" href="https://github.com/BAILU-04/CinePilot" aria-label="CinePilot 源码">
+        <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path d="M4 12h24v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 12 3 7l23-4 1 5zM9 6l4 4m4-5 4 4"/>
+          <path d="m14 17 5 3-5 3z" fill="currentColor"/>
+        </svg>CinePilot
+      </a>
+      <a href="https://bailu-04.github.io/#works">柴佳丽的作品集 ↗</a>
     </header>
-    <div id="studio">
-      <aside>
-        <div class="sectionLabel">创作流程</div>
-        <nav aria-label="创作流程"></nav>
-        <div class="sideFoot">
-          <button id="about"></button><button id="reset"></button>
-          <div class="by">BAILU / 柴佳丽</div>
+    <main>
+      <section>
+        <p class="kicker">AI VIDEO AGENT</p>
+        <h1>CinePilot</h1>
+        <h2>漫剧与短片创作工作台</h2>
+        <p class="intro">把故事拆成分镜，用画布串起角色、场景和素材。改一个镜头时，保留其他镜头和已选版本。最后在时间轴上剪辑、配乐，导出 MP4。</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/BAILU-04/CinePilot#本地运行">查看本地运行说明 ↗</a>
+          <a href="https://github.com/BAILU-04/CinePilot">GitHub 源码 ↗</a>
         </div>
-      </aside>
-      <main id="main"></main>
-    </div>
-    <dialog id="modal"></dialog>
-    <div id="notice" role="status" aria-live="polite"></div>
-    <noscript>请启用 JavaScript 以使用本地创作工作台。</noscript>
-  </body>
+        <small>本页展示实机截图。生成图片和视频需在本地配置模型。</small>
+      </section>
+      <figure>
+        <div class="switcher" role="group" aria-label="切换实机截图">
+          <button type="button" data-file="home" data-detail="从故事简报、参考图或已有素材开始创作。" aria-pressed="false">创作首页</button>
+          <button type="button" data-file="canvas" data-detail="在画布上连接文本、图片和视频节点，逐个调整画面。" aria-pressed="false">节点画布</button>
+          <button type="button" data-file="editor" data-detail="只改字幕时可以直接复用原片，无需重新生成视频。" aria-pressed="true">剪辑时间轴</button>
+        </div>
+        <a class="still" href="images/editor.png" target="_blank" rel="noopener"><img src="images/editor.png" width="1496" height="905" alt="CinePilot 剪辑时间轴实机截图"></a>
+        <figcaption><span aria-live="polite">只改字幕时可以直接复用原片，无需重新生成视频。</span><a href="images/editor.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
+      </figure>
+    </main>
+    <footer><span>BAILU · 柴佳丽</span><a href="https://github.com/BAILU-04/CinePilot/blob/main/docs/verification.md">查看创作流程与验证记录 ↗</a></footer>
+  </div>
+  <script>
+    const buttons = document.querySelectorAll('.switcher button')
+    const image = document.querySelector('.still img')
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const path = 'images/' + button.dataset.file + '.png'
+        for (const option of buttons) option.setAttribute('aria-pressed', String(option === button))
+        for (const link of document.querySelectorAll('figure a')) link.href = path
+        image.alt = 'CinePilot ' + button.textContent + '实机截图'
+        image.src = path
+        document.querySelector('figcaption span').textContent = button.dataset.detail
+      })
+    }
+  </script>
+</body>
 </html>
