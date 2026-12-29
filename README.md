@@ -9,7 +9,7 @@
   <a href="https://bailu-04.github.io/CinePilot/"><img src="docs/readme/openProject.svg" alt="实机界面" width="110"></a>
 </p>
 
-<p align="center"><a href="#创作流程">创作流程</a> · <a href="#工作台">工作台</a> · <a href="docs/verification.md">验证记录</a> · <a href="#本地运行">本地运行</a></p>
+<p align="center"><strong><a href="https://github.com/BAILU-04/CinePilot/releases/download/v0.1.1/CinePilot-0.1.1-macOS-arm64.dmg" title="CinePilot 0.1.1 · Apple 芯片 · macOS 14+ · 未公证">下载 Mac 版 ↓</a></strong> · <a href="#创作流程">创作流程</a> · <a href="#工作台">工作台</a> · <a href="docs/verification.md">验证记录</a> · <a href="#本地运行">本地运行</a></p>
 
 ## 只改字幕，能保留定稿画面吗？
 
@@ -133,6 +133,10 @@ CinePilot 是面向漫剧与短片制作的 AI Video Agent Demo。创作者可�
 </details>
 
 ## 本地运行
+
+**[下载 Mac 版 0.1.1（DMG）](https://github.com/BAILU-04/CinePilot/releases/download/v0.1.1/CinePilot-0.1.1-macOS-arm64.dmg)**　Apple 芯片 · macOS 14+ · [安装说明和 SHA-256 校验](https://github.com/BAILU-04/CinePilot/releases/tag/v0.1.1)
+
+打开镜像，将 CinePilot 拖入「应用程序」。这是本地签名、未经 Apple 公证的预览版。初次安装默认使用当前用户的资源库保存数据。模型服务需自行配置，字幕编辑与导出可在本地完成。
 
 准备 Bun 1.3.14 或兼容版本。媒体检查与导出需要系统可用的 FFmpeg、FFprobe；中文字幕需要中文字体。
 

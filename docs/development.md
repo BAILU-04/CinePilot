@@ -42,6 +42,6 @@ bun packages/startup/scripts/buildMac.ts
 bun run build:desktop
 ```
 
-构建脚本会准备桌面运行依赖并输出到 `build/desktop/`。本地签名、公证与跨平台发布需要各自环境配置；首发仓库不提供上游产品的自动发布工作流。本次发布只交付源码，不附带含个人配置的安装目录。
+构建脚本会准备桌面运行依赖并输出到 `build/desktop/`。本地签名、公证与跨平台发布需要各自环境配置；首发仓库不提供上游产品的自动发布工作流。[0.1.1 预览版](https://github.com/BAILU-04/CinePilot/releases/tag/v0.1.1)提供 Apple 芯片的 DMG，不含模型密钥。构建分发包需要可再分发的媒体工具，相关组件声明随包提供。
 
 macOS 桌面与网页共用界面，原生文件弹窗仍由桌面宿主处理。Windows 与 Intel Mac 的当前完整流程未实测。
