@@ -13,7 +13,7 @@
 
 ## 只改字幕，能保留定稿画面吗？
 
-<a href="https://bailu-04.github.io/#case-cinepilot"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/dba172decfb794a51b8f35b17a747550238a8a55/assets/demos/cinepilot.gif" alt="CinePilot · 修改《海岸列车》第一镜的字幕，连播四镜，查看读速并导出 SRT。"></a>
+<a href="https://bailu-04.github.io/#case-cinepilot"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/4ec60ba932acac4d3cff59bc4c9a21947b412551/assets/demos/cinepilot.gif" alt="CinePilot · 修改《海岸列车》第一镜的字幕，连播四镜，查看读速并导出 SRT。"></a>
 
 <sub><strong>柴佳丽</strong>　/　AI 产品经理</sub>
 
