@@ -9,7 +9,11 @@
       <div class="musicTrack"><button type="button" :class="{ emptyMusic: !project.music }" @click="emit('music')"><icon-music :size="12" />{{ project.music ? '背景音乐' : '添加背景音乐' }}<span v-if="project.music">{{ Math.round(project.music.volume * 100) }}%</span></button></div>
       <div class="playhead" :style="{ left: `${Math.min(playhead, total) / timeScale * 100}%` }"><i /></div>
     </div></div></div>
-    <footer><span>{{ selectedEntry ? `镜头 ${selectedEntry.shot.order} · 入点 ${(selectedEntry.version.trimStart || 0).toFixed(1)}s` : '选择片段 · 拖动边缘裁剪 · 拖动片段排序' }}</span><form v-if="subtitleEditing && selectedEntry" @submit.prevent="saveSubtitle"><input v-model="subtitleDraft" @input="rememberSubtitle" aria-label="编辑选中镜头字幕" maxlength="300" :disabled="busy || selectedEntry.shot.locked" /><button type="submit" :disabled="staleSubtitle || entryBusy(selectedEntry)" :title="staleSubtitle ? '请先复制草稿，关闭后重新打开当前版本' : '保存本镜字幕'">{{ staleSubtitle ? "版本已更新，请先复制" : "保存字幕" }}</button><button type="button" aria-label="关闭字幕编辑" @click="discardSubtitle">×</button></form><button v-else class="exportSubtitles" type="button" title="按当前镜头顺序导出已保存的 WebVTT 字幕" :disabled="busy || !!trim || !savedSubtitles" @click="downloadSubtitles(savedSubtitles, 'CinePilot')">导出字幕 .vtt</button><label>缩放<input v-model.number="zoom" type="range" min="20" max="80" aria-label="时间轴缩放" /></label></footer>
+    <footer><span>{{ selectedEntry ? `镜头 ${selectedEntry.shot.order} · 入点 ${(selectedEntry.version.trimStart || 0).toFixed(1)}s` : '选择片段 · 拖动边缘裁剪 · 拖动片段排序' }}</span><form v-if="subtitleEditing && selectedEntry" @submit.prevent="saveSubtitle"><input v-model="subtitleDraft" @input="rememberSubtitle" aria-label="编辑选中镜头字幕" maxlength="300" :disabled="busy || selectedEntry.shot.locked" /><button type="submit" :disabled="staleSubtitle || entryBusy(selectedEntry)" :title="staleSubtitle ? '请先复制草稿，关闭后重新打开当前版本' : '保存本镜字幕'">{{ staleSubtitle ? "版本已更新，请先复制" : "保存字幕" }}</button><button type="button" aria-label="关闭字幕编辑" @click="discardSubtitle">×</button></form><div v-else class="subtitleExport">
+        <span v-if="savedSubtitles.issues.length" role="alert" :title="savedSubtitles.issues.join('、')">{{ savedSubtitles.issues[0] }}，请检查字幕</span>
+        <small v-else-if="savedSubtitles.count" title="按可见字符估算，不计空白。只导出已保存的字幕。">第 {{ savedSubtitles.peakShot }} 镜最快 · {{ savedSubtitles.peak }} 字/秒</small>
+        <button v-for="format in subtitleFormats" :key="format" class="exportSubtitles" type="button" :title="'按镜头顺序导出已保存的字幕 .' + format" :disabled="busy || !!trim || !savedSubtitles[format]" @click="downloadSubtitles(savedSubtitles[format], 'CinePilot', format)">导出 {{ format.toUpperCase() }}</button>
+      </div><label>缩放<input v-model.number="zoom" type="range" min="20" max="80" aria-label="时间轴缩放" /></label></footer>
   </section>
 </template>
 
@@ -18,7 +22,7 @@ import { computed, onScopeDispose, ref, watch } from "vue";
 import { IconArrowBackUp, IconArrowForwardUp, IconReplace, IconTrash, IconCut, IconLock, IconMovie, IconMusic, IconPlayerPlay, IconPlus, IconTimeline, IconTypography } from "@tabler/icons-vue";
 import type { DirectorProject, DirectorShot, ShotPatch, ShotVersion } from "@toonflow/server/directorTypes";
 import useWorkspaceFiles from "@/lib/workspaceFiles";
-import { downloadSubtitles, subtitleTrack } from "./subtitleTrack";
+import { downloadSubtitles, subtitleReview } from "./subtitleTrack";
 import studioThumbnail from "./studioThumbnail.vue";
 
 type TimelineEntry = { shot: DirectorShot; version: ShotVersion; start: number };
@@ -36,7 +40,8 @@ const editingShot = ref("");
 const sourceDuration = ref(0);
 const trim = ref<{ shotId: string; side: "left" | "right"; startX: number; baseDuration: number; baseTrim: number; duration: number; trimStart: number; version: ShotVersion }>();
 const entries = computed(() => { let start = 0; return props.project.shots.map(shot => { const version = shot.versions.find(version => version.id === shot.currentVersionId)!; const entry = { shot, version, start }; start += version.duration; return entry; }); });
-const savedSubtitles = computed(() => subtitleTrack(entries.value));
+const subtitleFormats = ["vtt", "srt"] as const;
+const savedSubtitles = computed(() => subtitleReview(entries.value));
 const total = computed(() => entries.value.reduce((sum, entry) => sum + entry.version.duration, 0));
 const timeScale = computed(() => Math.max(1, total.value));
 const width = computed(() => Math.max(740, total.value * zoom.value));
@@ -152,7 +157,12 @@ onScopeDispose(() => { window.removeEventListener("pointermove", moveTrim); wind
   .audioTimelineTrack { position: relative; height: 29px; button { position: absolute; top: 2px; height: 22px; display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; padding: 0 7px; border: 1px solid #53634a; border-radius: 4px; color: #bbcead; background: #2a3728; &.soundEffect { border-color: #61537c; color: #c6b6dd; background: #352c43; } &.muted { opacity: .4; } span { margin-left: auto; } } }
   .musicTrack { height: 29px; button { display: flex; align-items: center; gap: 6px; width: 100%; height: 22px; border-radius: 4px; border: 1px solid #374a5c; background: #24303d; color: #a2b8ce; padding: 0 8px; span { margin-left: auto; } &.emptyMusic { border-style: dashed; background: transparent; color: #777e8a; } } }
   .playhead { position: absolute; top: 18px; bottom: 0; width: 1px; z-index: 4; background: #e4e7ed; pointer-events: none; i { position: absolute; top: -4px; left: -4px; width: 9px; height: 9px; background: #e4e7ed; clip-path: polygon(0 0,100% 0,100% 60%,50% 100%,0 60%); } }
-  .exportSubtitles { color: #75d99e; border: 0; background: none; white-space: nowrap; }
+  .subtitleExport {
+    display: flex; align-items: center; min-width: 0; gap: 8px;
+    small, span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    span { color: #ffcd8c; }
+    .exportSubtitles { color: #75d99e; border: 0; background: none; white-space: nowrap; }
+  }
   > footer { display: flex; align-items: center; gap: 12px; height: 39px; padding: 0 14px; border-top: 1px solid #292b30; > span { color: #7e848d; flex: 1; } label { display: flex; align-items: center; gap: 8px; color: #868c96; } input[type="range"] { width: 75px; height: 3px; accent-color: #42de8a; } form { display: flex; gap: 5px; input { width: 180px; border: 1px solid #454952; background: #202227; color: #e6e8ef; padding: 4px 7px; border-radius: 5px; } button { border: 0; background: none; color: #75d99e; } } }
 }
 </style>

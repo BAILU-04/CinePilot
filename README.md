@@ -13,7 +13,7 @@
 
 ## 只改字幕，能保留定稿画面吗？
 
-<a href="https://bailu-04.github.io/#case-cinepilot"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/7bd3be6be1cdc8a5382a46e6f3f190a724fa9f3b/assets/demos/cinepilot.gif" alt="交互演示《海岸列车》。改第一镜的字幕，再连播四镜、导出字幕。"></a>
+<a href="https://bailu-04.github.io/#case-cinepilot"><img align="right" width="36%" src="https://raw.githubusercontent.com/BAILU-04/BAILU-04/dba172decfb794a51b8f35b17a747550238a8a55/assets/demos/cinepilot.gif" alt="CinePilot · 修改《海岸列车》第一镜的字幕，连播四镜，查看读速并导出 SRT。"></a>
 
 <sub><strong>柴佳丽</strong>　/　AI 产品经理</sub>
 
@@ -23,7 +23,7 @@
 
 **样片实测**　5 秒样片《午后的窗边》沿用原视频改字幕，<strong>没有新增图片或视频生成任务</strong>。导出的 1080p MP4 通过全片解码和播放检查。
 
-**字幕交付**　在时间轴切到别的镜头，再回来点「字幕」，可以接着改刚才的草稿。导出 WebVTT 时只取已保存的版本，按镜头顺序和裁剪后的时段排列。
+**字幕交付**　剪辑师要 SRT，网页播放器要 WebVTT。我让两种文件共用已保存的时间轴。编导能看到哪一镜字幕最密，遇到无效或重叠的时间段，先定位问题再导出。切换镜头时，未保存的草稿仍可找回。
 
 **[打开《海岸列车》交互演示 →](https://bailu-04.github.io/#case-cinepilot)**
 

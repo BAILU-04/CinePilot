@@ -6,8 +6,8 @@
 
 - [时间轴](../apps/web/src/pages/workspace/panels/director/timelineEditor.vue)按镜头暂存正在编辑的字幕。临时草稿仅在当前时间轴内有效，主动关闭编辑框会放弃该草稿。切换项目或关闭页面后不会带入下一次编辑。
 - 正在编辑时若镜头版本已经改变，保存按钮会提示先复制草稿，避免用旧内容覆盖当前版本。
-- [字幕导出](../apps/web/src/pages/workspace/panels/director/subtitleTrack.ts)按已保存的字幕和镜头时长生成 WebVTT。跳过空文本与无效时段，转义字幕中的特殊字符。
-- 本轮完成 Web 前端类型检查和生产构建。作品集的《海岸列车》使用同一导出函数，四镜共 8 秒。原片合成记录见下文。
+- [字幕导出](../apps/web/src/pages/workspace/panels/director/subtitleTrack.ts)共用一份时码，输出 SRT 和 WebVTT。空字幕跳过，非空字幕的时段无效或与前镜重叠时整轨暂缓导出，界面指出对应镜头。读速按可见字符除以时长估算，不含空白，仅供改稿参考。
+- 本轮完成 Web 前端类型检查和生产构建。作品集的《海岸列车》使用同一导出函数，四镜共 8 秒。用 [FFmpeg](https://github.com/FFmpeg/FFmpeg) 的 ffprobe 分别读回两种格式的四镜样例。两份都得到 0、2、4、6 秒四个起点，每条持续 2 秒。另检查了入点等于片长的无效时段。原片合成记录见下文。
 
 ## 2026-11-02 首页至成片的连贯制作验收
 
