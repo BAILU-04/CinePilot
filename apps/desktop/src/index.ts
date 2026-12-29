@@ -5,6 +5,7 @@ import { execFile } from "node:child_process";
 import { existsSync, writeAtomicSync } from "@toonflow/file";
 import { file } from "@toonflow/file/bun";
 import { resolve } from "node:path";
+import { homedir } from "node:os";
 import { promisify } from "node:util";
 import { dlopen, ptr } from "bun:ffi";
 import type { DesktopRuntime, PluginInstallRequest } from "@toonflow/server/desktop";
@@ -77,9 +78,14 @@ async function start() {
   let isClosing = false;
 
   try {
-    // Windows 的 data 与 app 同级；macOS 的 data 与 .app 同级，避免随程序更新被替换。
+    // 保留已有项目目录。Mac 新安装使用当前用户的支持目录，避免写入应用程序或只读镜像。
     const installDirectory = resolve(PATHS.RESOURCES_FOLDER, process.platform === "darwin" ? "../../.." : "../..");
-    const dataDirectory = process.env.TOONFLOW_DATA_DIR ?? resolve(installDirectory, "data");
+    const legacyData = resolve(installDirectory, "data");
+    const dataDirectory = process.env.TOONFLOW_DATA_DIR ?? (
+      process.platform === "darwin" && !existsSync(resolve(legacyData, "settings.json"))
+        ? resolve(homedir(), "Library/Application Support/CinePilot")
+        : legacyData
+    );
     // ACT: 先显示原生动画，再加载服务，避免初始化期间没有反馈。
     const startupSettings = await file(resolve(dataDirectory, "settings.json")).json().catch((error) => {
       if (error.code !== "ENOENT") console.error("读取启动设置失败，使用默认启动动画：", error);

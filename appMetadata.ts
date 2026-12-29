@@ -2,6 +2,6 @@
 export default {
   name: "CinePilot",
   identifier: "local.frameflow.desktop",
-  version: process.env.appVersion ?? "0.1.0",
+  version: process.env.appVersion ?? "0.1.1",
   urlSchemes: ["frameflow"],
 };
